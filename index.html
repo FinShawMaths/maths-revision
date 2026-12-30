@@ -743,6 +743,10 @@
     #cards .bar i, #paperClock .bar i { background: var(--green); } #paperClock .bar { height: 9px; }
     #pace { grid-column: 1 / -1; }
     button.resource-link { border: 0; font-family: inherit; cursor: pointer; } button.resource-link.madas::after { content: " \25BE"; } button.resource-link.madas[aria-expanded="true"]::after { content: " \25B4"; }
+    .set { display: inline-flex; align-items: stretch; border-radius: 6px; } .set.madas { background: #eee3ff; } .set.exam { background: #d9f2dd; }
+    .set label { display: inline-flex; align-items: center; padding: 0 7px 0 1px; cursor: pointer; } .set input { appearance: none; -webkit-appearance: none; width: 15px; height: 15px; margin: 0; border: 1.5px solid #5a2d9c; border-radius: 3px; background: #fff; display: grid; place-items: center; cursor: pointer; } .set.exam input { border-color: #1c6330; }
+    .set.set input:not(:checked) { background: #fff; } .set.madas input:checked { background: #5a2d9c; } .set.exam input:checked { background: #1c6330; } .chapter-header { -webkit-tap-highlight-color: transparent; } .set input:checked::before { content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); } .set input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .set.done .resource-link { text-decoration: line-through; opacity: 0.7; } @media (pointer: coarse) { .set { min-height: 32px; } .set .resource-link { display: inline-flex; align-items: center; } .set label { padding: 0 10px 0 4px; } .set input { width: 18px; height: 18px; } }
     .mad-list { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 100%; margin-top: 5px; } .mad-list[hidden] { display: none; }
     .links .resource-link.exam { background: #d9f2dd; color: #1c6330; }
     .gauge polygon { pointer-events: none; }
@@ -1457,7 +1461,7 @@
       s.history = keep(s.history, (v, k) => day(k) ? num(v, 0, 10) : null); s.questDone = keep(s.questDone, (v, k) => day(k) ? num(v, 0, 3) : null);
       s.chests = keep(s.chests, (v, k) => day(k) ? num(v, 0, 80) : null); s.quiz = keep(s.quiz, (v, k) => day(k) ? num(v, 0, 30) : null);
       s.quizLog = keep(s.quizLog, v => Array.isArray(v) && num(v[0], 0, 1e6) !== null && num(v[1], 1, 1e6) !== null ? [Number(v[0]), Number(v[1])] : null);
-      s.cardCoins = keep(s.cardCoins, (v, k) => day(k) ? num(v, 0, 20) : null); s.cards = keep(s.cards, v => Array.isArray(v) && num(v[0], 0, 5) !== null && day(v[1]) ? [Math.round(Number(v[0])), v[1], day(v[2]) ? v[2] : v[1]] : null);
+      s.sets = keep(s.sets, (v, k) => /^[mx]_[\w-]+$/.test(k) && day(v) ? v : null); s.cardCoins = keep(s.cardCoins, (v, k) => day(k) ? num(v, 0, 20) : null); s.cards = keep(s.cards, v => Array.isArray(v) && num(v[0], 0, 5) !== null && day(v[1]) ? [Math.round(Number(v[0])), v[1], day(v[2]) ? v[2] : v[1]] : null);
       s.avatar = keep(s.avatar, v => id(v) ? v : null); s.roomLv = keep(s.roomLv, v => [1, 2, 3].includes(v) ? v : null);
       if (s.paid) s.paid = keep(s.paid, v => num(v, 0, 1e6)); if (s.tree) s.tree = keep(s.tree, v => Array.isArray(v) ? v : null);
       s.goal = num(s.goal, 0.1, 24) || 2; s.bestStreak = num(s.bestStreak, 0, 9999) || 0;
@@ -1482,7 +1486,7 @@
       state.chests = state.chests || {};
       state.quiz = state.quiz || {};
       state.quizLog = state.quizLog || {};
-      state.cards = state.cards || {}; state.cardCoins = state.cardCoins || {};
+      state.cards = state.cards || {}; state.cardCoins = state.cardCoins || {}; state.sets = state.sets || {};
       state.roomLv = state.roomLv || {};
       state.questDone = state.questDone || {};
       if (state.v === 2) return;
@@ -1696,10 +1700,19 @@
       const did = s => state.papers.some(p => paperNo(p) === String(no) && p.name.toLowerCase().includes(s.toLowerCase())), s = [...SERIES].reverse().find(q => !did(q[0])); return s ? { set: s[0], no, name: `${s[0]} Paper ${no}` } : null;
     }
     // one or two booklets sit in the row; more than that open under it, so the row stays short
-    const madOpen = new Set(), madChip = (url, label) => `<a class="resource-link madas" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${label}</a>`;
-    const madasOf = c => c.madas.length === 1 ? madChip(c.madas[0][0], "MadAs") : c.madas.length === 2 ? c.madas.map(([url, label]) => madChip(url, `MadAs: ${label}`)).join("") : `<button type="button" class="resource-link madas" data-madbtn="${c.id}" aria-expanded="${madOpen.has(c.id)}" aria-label="${c.madas.length} MadAs booklets for ${c.title}" onclick="event.stopPropagation(); showMadas('${c.id}')">MadAs (${c.madas.length})</button>`;
+    const madOpen = new Set(), setKey = url => url.endsWith(".pdf") ? "m_" + url.split("/").pop().slice(0, -4) : "x_" + url.split("/").at(-2);
+    const setHint = k => state.sets[k] ? `Done ${niceDay(state.sets[k])}` : "Tick when you’ve finished this set";
+    const setChip = (url, label, kind, about) => { const k = setKey(url), on = !!state.sets[k]; return `<span class="set ${kind} ${on ? "done" : ""}" onclick="event.stopPropagation()"><a class="resource-link ${kind}" href="${url}" target="_blank" rel="noopener">${label}</a><label title="${setHint(k)}"><input type="checkbox" data-set="${k}" ${on ? "checked" : ""} onchange="tickSet('${k}', this.checked)" aria-label="${about} finished"></label></span>`; };
+    const madChip = (url, label, say = label) => setChip(url, say, "madas", `MadAs ${label}`), madDone = c => c.madas.filter(([url]) => state.sets[setKey(url)]).length;
+    const madCount = c => { const n = madDone(c); return `MadAs (${n ? `${n}/` : ""}${c.madas.length})`; };
+    const madasOf = c => c.madas.length === 1 ? madChip(c.madas[0][0], c.madas[0][1], "MadAs") : c.madas.length === 2 ? c.madas.map(([url, label]) => madChip(url, label, `MadAs: ${label}`)).join("") : `<button type="button" class="resource-link madas" data-madbtn="${c.id}" aria-expanded="${madOpen.has(c.id)}" aria-label="${c.madas.length} MadAs booklets for ${c.title}" onclick="event.stopPropagation(); showMadas('${c.id}')">${madCount(c)}</button>`;
+    function tickSet(k, on) {
+      if (on) state.sets[k] = today(); else delete state.sets[k]; saveState();
+      document.querySelectorAll(`[data-set="${k}"]`).forEach(x => { x.checked = on; x.closest(".set").classList.toggle("done", on); x.parentElement.title = setHint(k); });
+      document.querySelectorAll("[data-madbtn]").forEach(x => { x.textContent = madCount(chapterBy(x.dataset.madbtn)); });
+    }
     function showMadas(id) { madOpen.has(id) ? madOpen.delete(id) : madOpen.add(id); const on = madOpen.has(id); document.querySelectorAll(`[data-mad="${id}"]`).forEach(x => { x.hidden = !on; }); document.querySelectorAll(`[data-madbtn="${id}"]`).forEach(x => x.setAttribute("aria-expanded", on)); }
-    const linksOf = c => `<span class="links" onkeydown="event.stopPropagation()"><a class="resource-link notes" href="${c.notesUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Notes</a>${madasOf(c)}${c.videos.map(([url, label]) => `<a class="resource-link video" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Video${label ? `: ${label}` : ""}</a>`).join("")}${c.exams.map(([url, label]) => `<a class="resource-link exam" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Exam Qs${label ? `: ${label}` : ""}</a>`).join("")}${c.madas.length > 2 ? `<span class="mad-list" data-mad="${c.id}" ${madOpen.has(c.id) ? "" : "hidden"}>${c.madas.map(([url, label]) => madChip(url, label)).join("")}</span>` : ""}</span>`;
+    const linksOf = c => `<span class="links" onkeydown="event.stopPropagation()"><a class="resource-link notes" href="${c.notesUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Notes</a>${madasOf(c)}${c.videos.map(([url, label]) => `<a class="resource-link video" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Video${label ? `: ${label}` : ""}</a>`).join("")}${c.exams.map(([url, label]) => setChip(url, `Exam Qs${label ? `: ${label}` : ""}`, "exam", `Exam questions${label ? ` on ${label}` : ""}`)).join("")}${c.madas.length > 2 ? `<span class="mad-list" data-mad="${c.id}" ${madOpen.has(c.id) ? "" : "hidden"}>${c.madas.map(([url, label]) => madChip(url, label)).join("")}</span>` : ""}</span>`;
     function whyChapter(c) {
       const low = weakPoint(c), avg = getChapterAverage(c), lost = lostMarks()[c.id], seen = state.lastRevised[c.id], mins = minutesOn(c, dayNum(today()));
       return [mins ? `${mins} min done today.` : "", lost ? `Cost you ${lost.marks} ${lost.marks === 1 ? "mark" : "marks"} in past papers.` : "", low && low[1] < 8 ? `Weakest point: ${low[0]} (${low[1]}/10).` : avg ? `You rate it ${avg}/10.` : "You haven’t rated this one yet.", mins ? "" : seen ? `Last studied ${agoText(seen)}.` : "Not studied yet."].filter(Boolean).join(" ");
@@ -6995,7 +7008,7 @@ uniform sampler2D uNoise; float n3(vec3 x){ vec3 i = floor(x), f = x - i; f = f*
       return out;
     }
     const joined = docs => { const s = { ...docs.main, ...docs.words, log: [] }; Object.keys(docs).filter(k => k.startsWith("log-")).sort().forEach(k => s.log.push(...(Array.isArray(docs[k]?.log) ? docs[k].log : []))); LISTS.forEach(k => { if (!Array.isArray(s[k])) s[k] = []; }); return s; };
-    const hasWork = s => Object.keys(s.ratings || {}).length + (s.log || []).length + (s.papers || []).length + (s.mistakes || []).length + (s.owned || []).length + Object.values(s.notes || {}).filter(Boolean).length > 0 || !!s.timer || Object.keys(s.quizLog || {}).length > 0;
+    const hasWork = s => Object.keys(s.ratings || {}).length + (s.log || []).length + (s.papers || []).length + (s.mistakes || []).length + (s.owned || []).length + Object.values(s.notes || {}).filter(Boolean).length > 0 || !!s.timer || Object.keys(s.quizLog || {}).length > 0 || Object.keys(s.sets || {}).length > 0;
     function syncNote(text) { const p = document.getElementById("syncText"); p.hidden = !text; p.textContent = text || ""; }
     function syncSoon(ms = 900) { if (!online.box) return; clearTimeout(online.timer); online.timer = setTimeout(syncNow, ms); }
     async function syncNow() {
@@ -7806,7 +7819,7 @@ uniform sampler2D uNoise; float n3(vec3 x){ vec3 i = floor(x), f = x - i; f = f*
           const parsed = JSON.parse(e.target.result);
           if (parsed?.ratings && typeof parsed.ratings === "object" && [parsed.log, parsed.papers].every(v => !v || Array.isArray(v))) {
             const old = state;
-            state = { ratings: parsed.ratings || {}, notes: parsed.notes || {}, lastRevised: parsed.lastRevised || {}, papers: parsed.papers || [], log: parsed.log || [], goal: parsed.goal, mistakes: parsed.mistakes || [], history: parsed.history || {}, fixed: parsed.fixed, questDone: parsed.questDone, quest: parsed.quest, owned: parsed.owned, avatar: parsed.avatar, chests: parsed.chests, quiz: parsed.quiz, quizLog: parsed.quizLog, cards: parsed.cards, cardCoins: parsed.cardCoins, paperRun: parsed.paperRun, paid: parsed.paid, plan: parsed.plan, tree: parsed.tree, roomLv: parsed.roomLv, wish: parsed.wish, bestStreak: parsed.bestStreak, timer: parsed.timer, timerPause: parsed.timerPause, timerTopic: parsed.timerTopic, pending: parsed.pending, v: parsed.v };
+            state = { ratings: parsed.ratings || {}, notes: parsed.notes || {}, lastRevised: parsed.lastRevised || {}, papers: parsed.papers || [], log: parsed.log || [], goal: parsed.goal, mistakes: parsed.mistakes || [], history: parsed.history || {}, fixed: parsed.fixed, questDone: parsed.questDone, quest: parsed.quest, owned: parsed.owned, avatar: parsed.avatar, chests: parsed.chests, quiz: parsed.quiz, quizLog: parsed.quizLog, cards: parsed.cards, cardCoins: parsed.cardCoins, sets: parsed.sets, paperRun: parsed.paperRun, paid: parsed.paid, plan: parsed.plan, tree: parsed.tree, roomLv: parsed.roomLv, wish: parsed.wish, bestStreak: parsed.bestStreak, timer: parsed.timer, timerPause: parsed.timerPause, timerTopic: parsed.timerTopic, pending: parsed.pending, v: parsed.v };
             editing = rerateId = paperEdit = misEdit = null; keepTopic = "";
             migrate();
             saveState();
