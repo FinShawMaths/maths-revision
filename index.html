@@ -742,6 +742,8 @@
     #paperClock { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); } #paperClock .clock { flex: 1 1 100%; display: grid; gap: 4px; } #clockLeft { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; } #paperClock .bar { display: block; }
     #cards .bar i, #paperClock .bar i { background: var(--green); } #paperClock .bar { height: 9px; }
     #pace { grid-column: 1 / -1; }
+    button.resource-link { border: 0; font-family: inherit; cursor: pointer; } button.resource-link.madas::after { content: " \25BE"; } button.resource-link.madas[aria-expanded="true"]::after { content: " \25B4"; }
+    .mad-list { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 0 100%; margin-top: 5px; } .mad-list[hidden] { display: none; }
     .links .resource-link.exam { background: #d9f2dd; color: #1c6330; }
     .gauge polygon { pointer-events: none; }
     .link { background: none; border: 0; padding: 4px 2px; color: var(--green); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .link[hidden], .focus-btn[hidden], .chips[hidden] { display: none; }
@@ -1300,52 +1302,96 @@
       }
     ];
 
-    // [PMT topic page, MadAsMaths file or page]
-    const bv = "basic_topics/various/", sv = "standard_topics/various/", me = "mechanics/m1_", st = "statistics/";
-    const calc = "basic_topics_calculus", integ = "standard_topics_integration", trig = "standard_topics_trigonometry";
+    // PMT topic page
     const LINKS = {
-      "p1-alg-exp": ["algebra-and-functions", bv + "surds.pdf"],
-      "p1-quad": ["algebra-and-functions", bv + "quadratics_exam_questions.pdf"],
-      "p1-eq-ineq": ["algebra-and-functions", bv + "inequalities_exam_questions.pdf"],
-      "p1-graphs": ["algebra-and-functions", sv + "transformations_of_graphs_practice.pdf"],
-      "p1-lines": ["coordinate-geometry", bv + "line_coordinate_geometry_practice.pdf"],
-      "p1-circles": ["coordinate-geometry", bv + "circle_coordinate_geometry_exam_questions.pdf"],
-      "p1-alg-methods": ["algebra-and-functions", bv + "polynomials_practice_intro.pdf"],
-      "p1-binom": ["sequences-and-series", bv + "binomial_expansions_practice.pdf"],
-      "p1-trig-ratios": ["trigonometry", trig],
-      "p1-trig-id": ["trigonometry", trig],
-      "p1-vectors": ["vectors", bv + "vector_algebra_introduction.pdf"],
-      "p1-diff": ["differentiation", calc],
-      "p1-int": ["integration", calc],
-      "p1-exp-log": ["exponentials-and-logarithms", bv + "logarithms_practice.pdf"],
-      "p2-alg-proof": ["proof", "standard_topics_various"],
-      "p2-func": ["algebra-and-functions", sv + "function_practice.pdf"],
-      "p2-seq": ["sequences-and-series", bv + "series_mixed_exam_questions.pdf"],
-      "p2-binom2": ["sequences-and-series", sv + "binomial_series_expansions_practice.pdf"],
-      "p2-rad": ["trigonometry", trig],
-      "p2-trig2": ["trigonometry", trig],
-      "p2-param": ["coordinate-geometry", sv + "parametric_equations.pdf"],
-      "p2-diff2": ["differentiation", sv + "differentiation_practice_ii.pdf"],
-      "p2-num": ["numerical-methods", sv + "numerical_solutions_of_equations.pdf"],
-      "p2-int2": ["integration", integ],
-      "p2-vec3d": ["vectors", bv + "vector_algebra_introduction.pdf"],
-      "s1-data": ["sampling", st + "data_analysis.pdf"],
-      "s1-spread": ["data-presentation-and-interpretation", st + "data_analysis.pdf"],
-      "s1-rep": ["data-presentation-and-interpretation", st + "data_analysis_exam_questions.pdf"],
-      "s1-corr": ["data-presentation-and-interpretation", st + "correlation_and_regression.pdf"],
-      "s1-prob": ["probability", st + "probability.pdf"],
-      "s1-dist": ["statistical-distributions", st + "binomial_distribution.pdf"],
-      "s1-hyp": ["hypothesis-testing", st + "hypothesis_testing_introduction.pdf"],
-      "s2-dist": ["statistical-distributions", st + "normal_distribution_calculations.pdf"],
-      "s2-hyp": ["hypothesis-testing", st + "hypothesis_testing_normal_distribution.pdf"],
-      "m1-mod": ["quantities-and-units-in-mechanics", "mechanics"],
-      "m1-suvat": ["kinematics", me + "kinematics.pdf"],
-      "m1-forces": ["forces-and-newtons-laws", me + "dynamics.pdf"],
-      "m1-var": ["kinematics", me + "m2_kinematics_using_calculus.pdf"],
-      "m2-mom": ["moments", me + "m2_moments.pdf"],
-      "m2-app": ["forces-and-newtons-laws", me + "equilibrium.pdf"],
-      "m2-proj": ["kinematics", me + "m2_projectiles.pdf"],
-      "m2-kin": ["kinematics", me + "vectors_applications.pdf"],
+      "p1-alg-exp": "algebra-and-functions",
+      "p1-quad": "algebra-and-functions",
+      "p1-eq-ineq": "algebra-and-functions",
+      "p1-graphs": "algebra-and-functions",
+      "p1-lines": "coordinate-geometry",
+      "p1-circles": "coordinate-geometry",
+      "p1-alg-methods": "algebra-and-functions",
+      "p1-binom": "sequences-and-series",
+      "p1-trig-ratios": "trigonometry",
+      "p1-trig-id": "trigonometry",
+      "p1-vectors": "vectors",
+      "p1-diff": "differentiation",
+      "p1-int": "integration",
+      "p1-exp-log": "exponentials-and-logarithms",
+      "p2-alg-proof": "proof",
+      "p2-func": "algebra-and-functions",
+      "p2-seq": "sequences-and-series",
+      "p2-binom2": "sequences-and-series",
+      "p2-rad": "trigonometry",
+      "p2-trig2": "trigonometry",
+      "p2-param": "coordinate-geometry",
+      "p2-diff2": "differentiation",
+      "p2-num": "numerical-methods",
+      "p2-int2": "integration",
+      "p2-vec3d": "vectors",
+      "s1-data": "sampling",
+      "s1-spread": "data-presentation-and-interpretation",
+      "s1-rep": "data-presentation-and-interpretation",
+      "s1-corr": "data-presentation-and-interpretation",
+      "s1-prob": "probability",
+      "s1-dist": "statistical-distributions",
+      "s1-hyp": "hypothesis-testing",
+      "s2-dist": "statistical-distributions",
+      "s2-hyp": "hypothesis-testing",
+      "m1-mod": "quantities-and-units-in-mechanics",
+      "m1-suvat": "kinematics",
+      "m1-forces": "forces-and-newtons-laws",
+      "m1-var": "kinematics",
+      "m2-mom": "moments",
+      "m2-app": "forces-and-newtons-laws",
+      "m2-proj": "kinematics",
+      "m2-kin": "kinematics",
+    };
+    // MadAs booklets by chapter, all of them on the course. b basic, c basic calculus, s standard, i integration, t trigonometry, f further, m mechanics, q statistics
+    const MADAS_DIRS = { b: "basic_topics/various", c: "basic_topics/calculus", s: "standard_topics/various", i: "standard_topics/integration", t: "standard_topics/trigonometry", f: "further_topics/various", m: "mechanics", q: "statistics" };
+    const MADAS = {
+      "p1-alg-exp": "Indices practice|b/indices_practice,Indices exam Qs|b/indices_exam_questions,Surds practice|b/surds,Surds exam Qs|b/surd_exam_questions",
+      "p1-quad": "Quadratics exam Qs|b/quadratics_exam_questions,Sketching quadratics|b/quadratic_sketching,Discriminant practice|b/discriminant_practice,Discriminant exam Qs|b/discriminant_exam_questions",
+      "p1-eq-ineq": "Equations exam Qs|b/equations_exam_questions_i,Inequalities practice|b/inequalities_basic_practice,Inequalities exam Qs|b/inequalities_exam_questions,Harder equations|s/equations_advanced_skills",
+      "p1-graphs": "Transformations practice|s/transformations_of_graphs_practice,Transformations exam Qs|s/transformations_of_graphs_exam_questions,Sketching cubics|b/cubic_sketching,Cubics exam Qs|b/cubics_exam_questions,Reciprocal graphs|b/reciprocal_functions,Curve sketching exam Qs|s/curve_sketching_exam_questions",
+      "p1-lines": "Lines practice|b/line_coordinate_geometry_practice,Lines exam Qs|b/line_coordinate_geometry_exam_questions",
+      "p1-circles": "Circles exam Qs|b/circle_coordinate_geometry_exam_questions",
+      "p1-alg-methods": "Algebraic fractions practice|b/algebraic_fractions,Algebraic fractions exam Qs|b/algebraic_fractions_exam_questions,Polynomials practice|b/polynomials_practice_intro,Polynomials exam Qs|b/polynomials_exam_questions_intro,Harder polynomials|s/polynomials,Identities|b/identities,Proof|f/proof_general",
+      "p1-binom": "Binomial practice|b/binomial_expansions_practice,Binomial exam Qs|b/binomial_expansions_exam_questions",
+      "p1-trig-ratios": "Triangles and sectors|b/geometric_mensuration,Trig graphs|t/trigonometric_graphs",
+      "p1-trig-id": "Trig equations practice|t/trigonometric_equations_introduction,Trig equations exam Qs|t/trigonometry_introduction_exam_equations",
+      "p1-vectors": "Vectors|b/vector_algebra_introduction",
+      "p1-diff": "Differentiation practice|c/differentiation_practice_i,First principles|f/differentiation_from_first_principles,Optimisation|c/differentiation_optimization_problems,Calculus exam Qs (48 MB)|c/calculus_introduction_exam_questions",
+      "p1-int": "Integration practice|c/integration_intro,Areas|c/integration_areas_intro,Calculus exam Qs (48 MB)|c/calculus_introduction_exam_questions",
+      "p1-exp-log": "Logs practice|b/logarithms_practice,Logs exam Qs|b/logarithms_exam_questions,Exponentials practice|s/exponentials_logarithms_practice,Exponentials exam Qs|s/exponentials_logarithms_exam_questions,Straight-line form|f/linearization_of_graphs",
+      "p2-alg-proof": "Proof|f/proof_general,Partial fractions practice|b/algebraic_fractions,Partial fractions exam Qs|b/algebraic_fractions_exam_questions",
+      "p2-func": "Functions practice|s/function_practice,Functions exam Qs (26 MB)|s/function_exam_questions,Modulus practice|s/modulus_function_practice,Modulus exam Qs|s/modulus_function_exam_questions,Modulus inequalities|s/inequalities,Transformations exam Qs|s/transformations_of_graphs_exam_questions",
+      "p2-seq": "Arithmetic exam Qs|b/arithmetic_series_exam_questions,Arithmetic in context|b/arithmetic_series_worded_questions,Geometric series|b/geometric_series,Geometric in context|b/geometric_series_worded_questions,Recurrence relations|b/recurrence_relations,Mixed exam Qs|b/series_mixed_exam_questions",
+      "p2-binom2": "Binomial series practice|s/binomial_series_expansions_practice,Binomial series exam Qs|s/binomial_series_expansions_exam_questions",
+      "p2-rad": "Arcs and sectors|b/geometric_mensuration,Equations in radians|t/trigonometric_equations_introduction",
+      "p2-trig2": "Sec cosec and cot|t/trigonometry_minor_trig_ratios,Pythagorean identities|t/trigonometry_pythagorean_identities,Inverse functions|t/trigonometric_inverse_functions,Compound angles|t/trigonometry_compound_angle_identities,Double angles|t/trigonometry_double_angle_identities,R form|t/trigonometry_r_transformations,Equations|t/trigonometric_equations,Proving identities|t/trigonometric_identities_with_solutions,Trig exam Qs (67 MB)|t/trigonometry_exam_questions",
+      "p2-param": "Parametric practice|s/parametric_equations,Parametric exam Qs (28 MB)|s/parametric_equations_exam_questions",
+      "p2-diff2": "Rules practice|s/differentiation_practice_ii,Rules exam Qs|s/differentiation_practice_ii_exam_questions,Differentiation exam Qs (45 MB)|s/differentiation_ii_exam_questions,Implicit practice|s/implicit_differentiation,Implicit exam Qs|s/implicit_equations_exam_questions,Rates of change|s/related_rates_of_change,Parametric exam Qs (28 MB)|s/parametric_equations_exam_questions",
+      "p2-num": "Numerical methods|s/numerical_solutions_of_equations",
+      "p2-int2": "Basics|i/integration_basics,Reverse chain rule|i/integration_by_reverse_chain_rule,Trig identities|i/integration_by_trigonometric_identities,Substitution|i/integration_by_substitution,By parts|i/integration_by_parts,Partial fractions|i/integration_partial_fractions,Splitting fractions|i/integration_by_a_special_manipulation,Mixed practice (34 MB)|i/integration_indefinite_mix,Areas|i/integration_areas,Parametric exam Qs|i/parametric_integration_exam_questions,Trapezium rule|i/integration_numerical,Differential equations|i/odes_separable_no_context,Differential equations in context|i/odes_context_modelling,Integration exam Qs (50 MB)|i/integration_structured_exam_questions_part_i",
+      "p2-vec3d": "Vectors|b/vector_algebra_introduction",
+      "s1-data": "Data analysis|q/data_analysis",
+      "s1-spread": "Data practice|q/data_analysis,Data exam Qs|q/data_analysis_exam_questions",
+      "s1-rep": "Data practice|q/data_analysis,Data exam Qs|q/data_analysis_exam_questions",
+      "s1-corr": "Correlation and regression|q/correlation_and_regression",
+      "s1-prob": "Probability|q/probability",
+      "s1-dist": "Binomial distribution|q/binomial_distribution,Discrete random variables|q/discrete_random_variables",
+      "s1-hyp": "Hypothesis testing|q/hypothesis_testing_introduction",
+      "s2-dist": "Normal distribution|q/normal_distribution_calculations,Approximating a binomial|q/distributional_approximations",
+      "s2-hyp": "Normal hypothesis tests|q/hypothesis_testing_normal_distribution",
+      "m1-mod": "Resultant forces|m/m1_resultants",
+      "m1-suvat": "SUVAT|m/m1_kinematics,Motion graphs|m/m1_kinematic_graphs",
+      "m1-forces": "Dynamics|m/m1_dynamics,Connected particles|m/m1_connected_particles,Resultant forces|m/m1_resultants,Forces as vectors|m/m1_vectors_applications",
+      "m1-var": "Kinematics with calculus|m/m1_m2_kinematics_using_calculus",
+      "m2-mom": "Moments|m/m1_m2_moments,Ladders and rods|m/m2_equilibrium_of_rigid_bodies",
+      "m2-app": "Equilibrium and friction|m/m1_equilibrium,Rough slopes|m/m1_dynamics,Connected particles|m/m1_connected_particles,Ladders and rods|m/m2_equilibrium_of_rigid_bodies",
+      "m2-proj": "Projectiles|m/m1_m2_projectiles",
+      "m2-kin": "Vectors in motion|m/m1_vectors_applications,Vectors with calculus|m/m1_m2_kinematics_using_calculus"
     };
     // Bicen Maths chapter summaries: YouTube id, then a label when a chapter has two
     const VIDEOS = {
@@ -1378,9 +1424,8 @@
     SYLLABUS.forEach(c => {
       c.exams = EXAMQS[c.id].split(",").map(v => { const [page, ...label] = v.split(" "); return [`https://www.mathsaleveltutor.com/questions/${page}/`, label.join(" ")]; });
       c.videos = VIDEOS[c.id].split(",").map(v => [`https://www.youtube.com/watch?v=${v.slice(0, 11)}`, v.slice(12)]);
-      const [pmt, m] = LINKS[c.id];
-      c.notesUrl = `https://www.physicsandmathstutor.com/maths-revision/a-level-edexcel/${pmt}/`;
-      c.madasUrl = m.endsWith(".pdf") ? `https://madasmaths.com/archive/maths_booklets/${m}` : `https://madasmaths.com/archive_maths_booklets_${m}.html`;
+      c.notesUrl = `https://www.physicsandmathstutor.com/maths-revision/a-level-edexcel/${LINKS[c.id]}/`;
+      c.madas = MADAS[c.id].split(",").map(v => { const [label, file] = v.split("|"), k = file.indexOf("/"); return [`https://madasmaths.com/archive/maths_booklets/${MADAS_DIRS[file.slice(0, k)]}${file.slice(k)}.pdf`, label]; });
     });
 
     // some browsers block saving altogether, so fall back to memory instead of failing
@@ -1650,7 +1695,11 @@
       const left = papersLeft().map(p => p.no); if (!left.length) return null; const count = n => state.papers.filter(p => paperNo(p) === String(n)).length, no = [...left].sort((a, b) => count(a) - count(b) || a - b)[0];
       const did = s => state.papers.some(p => paperNo(p) === String(no) && p.name.toLowerCase().includes(s.toLowerCase())), s = [...SERIES].reverse().find(q => !did(q[0])); return s ? { set: s[0], no, name: `${s[0]} Paper ${no}` } : null;
     }
-    const linksOf = c => `<span class="links" onkeydown="event.stopPropagation()"><a class="resource-link notes" href="${c.notesUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Notes</a><a class="resource-link madas" href="${c.madasUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">MadAs</a>${c.videos.map(([url, label]) => `<a class="resource-link video" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Video${label ? `: ${label}` : ""}</a>`).join("")}${c.exams.map(([url, label]) => `<a class="resource-link exam" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Exam Qs${label ? `: ${label}` : ""}</a>`).join("")}</span>`;
+    // one or two booklets sit in the row; more than that open under it, so the row stays short
+    const madOpen = new Set(), madChip = (url, label) => `<a class="resource-link madas" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${label}</a>`;
+    const madasOf = c => c.madas.length === 1 ? madChip(c.madas[0][0], "MadAs") : c.madas.length === 2 ? c.madas.map(([url, label]) => madChip(url, `MadAs: ${label}`)).join("") : `<button type="button" class="resource-link madas" data-madbtn="${c.id}" aria-expanded="${madOpen.has(c.id)}" aria-label="${c.madas.length} MadAs booklets for ${c.title}" onclick="event.stopPropagation(); showMadas('${c.id}')">MadAs (${c.madas.length})</button>`;
+    function showMadas(id) { madOpen.has(id) ? madOpen.delete(id) : madOpen.add(id); const on = madOpen.has(id); document.querySelectorAll(`[data-mad="${id}"]`).forEach(x => { x.hidden = !on; }); document.querySelectorAll(`[data-madbtn="${id}"]`).forEach(x => x.setAttribute("aria-expanded", on)); }
+    const linksOf = c => `<span class="links" onkeydown="event.stopPropagation()"><a class="resource-link notes" href="${c.notesUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Notes</a>${madasOf(c)}${c.videos.map(([url, label]) => `<a class="resource-link video" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Video${label ? `: ${label}` : ""}</a>`).join("")}${c.exams.map(([url, label]) => `<a class="resource-link exam" href="${url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Exam Qs${label ? `: ${label}` : ""}</a>`).join("")}${c.madas.length > 2 ? `<span class="mad-list" data-mad="${c.id}" ${madOpen.has(c.id) ? "" : "hidden"}>${c.madas.map(([url, label]) => madChip(url, label)).join("")}</span>` : ""}</span>`;
     function whyChapter(c) {
       const low = weakPoint(c), avg = getChapterAverage(c), lost = lostMarks()[c.id], seen = state.lastRevised[c.id], mins = minutesOn(c, dayNum(today()));
       return [mins ? `${mins} min done today.` : "", lost ? `Cost you ${lost.marks} ${lost.marks === 1 ? "mark" : "marks"} in past papers.` : "", low && low[1] < 8 ? `Weakest point: ${low[0]} (${low[1]}/10).` : avg ? `You rate it ${avg}/10.` : "You haven’t rated this one yet.", mins ? "" : seen ? `Last studied ${agoText(seen)}.` : "Not studied yet."].filter(Boolean).join(" ");
